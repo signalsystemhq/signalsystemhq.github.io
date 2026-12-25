@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ghost Subscription & 10-Year Leak Calculator — Signal & System</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #141b28;
+      --card-2: #1a2334;
+      --border: #2a3852;
+      --text: #f5f7fa;
+      --muted: #94a3b8;
+      --emerald: #00e5a0;
+      --crimson: #ff4d6d;
+      --amber: #ffb020;
+      --cyan: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0,229,160,0.08), transparent 35%),
+        radial-gradient(circle at 85% 90%, rgba(255,77,109,0.08), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 18px 64px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 8px 16px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--border);
+      font-size: 13px; font-weight: 700; letter-spacing: 0.08em;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); }
+    h1 { font-size: clamp(28px, 4vw, 44px); margin: 18px 0 8px; line-height: 1.15; }
+    .lead { color: var(--muted); font-size: 16px; max-width: 680px; margin: 0 0 28px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px;
+    }
+    .stat .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .stat .val { font-size: 32px; font-weight: 800; margin-top: 8px; }
+    .val.crimson { color: var(--crimson); }
+    .val.emerald { color: var(--emerald); }
+    .val.amber { color: var(--amber); }
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 24px; margin-bottom: 22px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input, select {
+      background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 14px; font-size: 14px;
+    }
+    input[type="text"] { flex: 2 1 200px; }
+    input[type="number"] { flex: 1 1 110px; }
+    button {
+      background: var(--emerald); color: #08121a;
+      border: none; border-radius: 10px; padding: 11px 18px;
+      font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    button.secondary {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+    }
+    button.danger {
+      background: rgba(255,77,109,0.16); color: var(--crimson); border: 1px solid rgba(255,77,109,0.35);
+      padding: 6px 10px; font-size: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+    th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid rgba(42,56,82,0.65); font-size: 14px; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .pill-cut {
+      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      cursor: pointer; user-select: none;
+    }
+    .pill-cut.cut { background: rgba(255,77,109,0.2); color: var(--crimson); }
+    .pill-cut.keep { background: rgba(0,229,160,0.16); color: var(--emerald); }
+    .controls { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-top: 12px; color: var(--muted); font-size: 14px; }
+    .cta-box {
+      background: linear-gradient(135deg, rgba(0,229,160,0.12), rgba(56,189,248,0.08));
+      border: 1px solid rgba(0,229,160,0.4);
+      border-radius: 20px; padding: 24px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .cta-box h3 { margin: 0 0 6px; }
+    .cta-box p { margin: 0; color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span> SIGNAL &amp; SYSTEM — FREE TOOL</div>
+    <h1>Ghost Subscription &amp; 10-Year Leak Calculator</h1>
+    <p class="lead">
+      Mark any subscription you haven't used in the last 7 days as <strong>Cut</strong> to see how much cash—and compounded wealth—you recover automatically.
+    </p>
+
+    <div class="grid">
+      <div class="stat">
+        <div class="lbl">Monthly Leaks Marked to Cut</div>
+        <div class="val crimson" id="cutMonthly">$0/mo</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Annual Cash Recovered</div>
+        <div class="val amber" id="cutAnnual">$0/yr</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">10-Year Value (Invested)</div>
+        <div class="val emerald" id="cut10yr">$0</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">20-Year Value (Invested)</div>
+        <div class="val emerald" id="cut20yr">$0</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <form id="addForm" class="row">
+        <input type="text" id="nameInput" placeholder="Service name (e.g., Extra Streaming Tier)" required />
+        <input type="number" id="costInput" placeholder="Price ($)" min="0.01" step="0.01" required />
+        <select id="cycleInput">
+          <option value="monthly">Monthly</option>
+          <option value="annual">Annual</option>
+        </select>
+        <button type="submit">+ Add Charge</button>
+        <button type="button" class="secondary" id="exportBtn">Export Cancellation Checklist</button>
+      </form>
+
+      <div class="controls">
+        <label>Expected annual investment return:
+          <strong id="rateLbl" style="color:var(--emerald)">8%</strong>
+          <input type="range" id="rateSlider" min="4" max="12" step="0.5" value="8" style="vertical-align:middle;margin-left:8px" />
+        </label>
+        <span>Total all subscriptions: <strong id="totalAll" style="color:var(--text)">$0/mo</strong></span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Subscription</th>
+            <th>Monthly Equiv.</th>
+            <th>10-Yr Cost</th>
+            <th>Action (Click to Toggle)</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>Read the full breakdown &amp; get weekly money-math tools</h3>
+        <p>Every week on Signal &amp; System we dissect hidden fees, pricing algorithms, and wealth leaks — free on Substack.</p>
+      </div>
+      <a href="https://signalsystemhq.substack.com" target="_blank" rel="noopener" style="text-decoration:none;">
+        <button type="button">Subscribe Free on Substack →</button>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const defaultSubs = [
+      { name: "Unused Streaming Tier", monthly: 22.99, cut: true },
+      { name: "Forgotten App / AI Trial", monthly: 29.00, cut: true },
+      { name: "Duplicate Cloud Storage", monthly: 14.99, cut: true },
+      { name: "Delivery / Fitness Pass", monthly: 33.00, cut: true },
+      { name: "Primary Music Plan", monthly: 11.99, cut: false }
+    ];
+    let subs = JSON.parse(localStorage.getItem("ss_subs_v1") || "null") || defaultSubs;
+
+    function futureValueMonthly(pmt, annualRate, years) {
+      const r = annualRate / 12;
+      const n = years * 12;
+      if (r === 0) return pmt * n;
+      return pmt * ((Math.pow(1 + r, n) - 1) / r);
+    }
+
+    function fmt(n) {
+      return "$" + Math.round(n).toLocaleString();
+    }
+
+    function render() {
+      localStorage.setItem("ss_subs_v1", JSON.stringify(subs));
+      const rate = parseFloat(document.getElementById("rateSlider").value) / 100;
+      document.getElementById("rateLbl").textContent = (rate * 100).toFixed(1).replace(".0", "") + "%";
+
+      const tbody = document.getElementById("rows");
+      tbody.innerHTML = "";
+      let cutM = 0, allM = 0;
+
+      subs.forEach((s, idx) => {
+        allM += s.monthly;
+        if (s.cut) cutM += s.monthly;
+        const fv10 = futureValueMonthly(s.monthly, rate, 10);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${s.name}</strong></td>
+          <td>$${s.monthly.toFixed(2)}/mo</td>
+          <td style="color:${s.cut ? 'var(--crimson)' : 'var(--muted)'}">${fmt(fv10)}</td>
+          <td><span class="pill-cut ${s.cut ? 'cut' : 'keep'}" data-toggle="${idx}">${s.cut ? 'CUT THIS LEAK' : 'KEEPING'}</span></td>
+          <td><button class="danger" data-del="${idx}">Remove</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("cutMonthly").textContent = "$" + cutM.toFixed(2) + "/mo";
+      document.getElementById("cutAnnual").textContent = fmt(cutM * 12) + "/yr";
+      document.getElementById("cut10yr").textContent = fmt(futureValueMonthly(cutM, rate, 10));
+      document.getElementById("cut20yr").textContent = fmt(futureValueMonthly(cutM, rate, 20));
+      document.getElementById("totalAll").textContent = "$" + allM.toFixed(2) + "/mo";
+    }
+
+    document.getElementById("rows").addEventListener("click", (e) => {
+      if (e.target.dataset.toggle !== undefined) {
+        const i = Number(e.target.dataset.toggle);
+        subs[i].cut = !subs[i].cut;
+        render();
+      } else if (e.target.dataset.del !== undefined) {
+        subs.splice(Number(e.target.dataset.del), 1);
+        render();
+      }
+    });
+
+    document.getElementById("addForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("nameInput").value.trim();
+      let cost = parseFloat(document.getElementById("costInput").value);
+      const cycle = document.getElementById("cycleInput").value;
+      if (!name || isNaN(cost) || cost <= 0) return;
+      if (cycle === "annual") cost = cost / 12;
+      subs.unshift({ name, monthly: cost, cut: true });
+      document.getElementById("nameInput").value = "";
+      document.getElementById("costInput").value = "";
+      render();
+    });
+
+    document.getElementById("rateSlider").addEventListener("input", render);
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const toCut = subs.filter(s => s.cut);
+      const totalM = toCut.reduce((a, b) => a + b.monthly, 0);
+      const lines = [
+        "SIGNAL & SYSTEM — SUBSCRIPTION CANCELLATION CHECKLIST",
+        "======================================================",
+        ...toCut.map(s => `[ ] Cancel ${s.name} ($${s.monthly.toFixed(2)}/mo -> $${(s.monthly*12).toFixed(0)}/yr)`),
+        "",
+        `Total Monthly Recovered: $${totalM.toFixed(2)}/mo`,
+        `Total Annual Recovered:  $${(totalM * 12).toFixed(2)}/yr`,
+        `Action: Set an automatic savings/investment transfer of $${totalM.toFixed(2)}/mo today.`
+      ];
+      const blob = new Blob([lines.join("\n")], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "signal-system-cancellation-checklist.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    render();
+  </script>
+</body>
+</html>
